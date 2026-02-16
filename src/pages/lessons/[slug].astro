@@ -1,0 +1,146 @@
+---
+import LessonLayout from "../../layouts/LessonLayout.astro";
+import { getAllLessons, getLessonBySlug } from "../../data/course";
+
+export function getStaticPaths() {
+  return getAllLessons().map((lesson) => ({
+    params: { slug: lesson.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const lesson = getLessonBySlug(slug);
+
+if (!lesson) {
+  return Astro.redirect("/");
+}
+
+// Simple markdown-to-HTML (handles headings, bold, lists, code, tables, blockquotes, links, paragraphs)
+function renderMarkdown(md: string): string {
+  const lines = md.split("\n");
+  let html = "";
+  let inList = false;
+  let inTable = false;
+  let inCode = false;
+  let listType = "";
+
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i];
+
+    // Code blocks
+    if (line.startsWith("```")) {
+      if (inCode) {
+        html += "</code></pre>";
+        inCode = false;
+      } else {
+        html += "<pre><code>";
+        inCode = true;
+      }
+      continue;
+    }
+    if (inCode) {
+      html += escapeHtml(line) + "\n";
+      continue;
+    }
+
+    // Close list if needed
+    if (inList && !line.match(/^(\s*[-*]|\s*\d+\.)\s/)) {
+      html += listType === "ul" ? "</ul>" : "</ol>";
+      inList = false;
+    }
+
+    // Table
+    if (line.includes("|") && line.trim().startsWith("|")) {
+      // Skip separator rows
+      if (line.match(/^\|[\s\-:|]+\|$/)) continue;
+      if (!inTable) {
+        html += "<table>";
+        inTable = true;
+        const cells = line.split("|").filter(Boolean).map((c) => c.trim());
+        html += "<thead><tr>" + cells.map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>";
+        continue;
+      }
+      const cells = line.split("|").filter(Boolean).map((c) => c.trim());
+      html += "<tr>" + cells.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>";
+      continue;
+    }
+    if (inTable && !line.includes("|")) {
+      html += "</tbody></table>";
+      inTable = false;
+    }
+
+    // Headings
+    const headingMatch = line.match(/^(#{1,4})\s+(.+)/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      html += `<h${level}>${inline(headingMatch[2])}</h${level}>`;
+      continue;
+    }
+
+    // Blockquote
+    if (line.startsWith("> ")) {
+      html += `<blockquote><p>${inline(line.slice(2))}</p></blockquote>`;
+      continue;
+    }
+
+    // Unordered list
+    if (line.match(/^\s*[-*]\s/)) {
+      if (!inList) {
+        html += "<ul>";
+        inList = true;
+        listType = "ul";
+      }
+      html += `<li>${inline(line.replace(/^\s*[-*]\s/, ""))}</li>`;
+      continue;
+    }
+
+    // Ordered list
+    if (line.match(/^\s*\d+\.\s/)) {
+      if (!inList) {
+        html += "<ol>";
+        inList = true;
+        listType = "ol";
+      }
+      html += `<li>${inline(line.replace(/^\s*\d+\.\s/, ""))}</li>`;
+      continue;
+    }
+
+    // HR
+    if (line.match(/^---+$/)) {
+      html += "<hr>";
+      continue;
+    }
+
+    // Empty line
+    if (line.trim() === "") {
+      continue;
+    }
+
+    // Paragraph
+    html += `<p>${inline(line)}</p>`;
+  }
+
+  if (inList) html += listType === "ul" ? "</ul>" : "</ol>";
+  if (inTable) html += "</tbody></table>";
+  if (inCode) html += "</code></pre>";
+
+  return html;
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function inline(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>');
+}
+
+const contentHtml = renderMarkdown(lesson.content);
+---
+
+<LessonLayout lesson={lesson}>
+  <Fragment set:html={contentHtml} />
+</LessonLayout>

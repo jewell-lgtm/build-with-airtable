@@ -1,0 +1,135 @@
+---
+import { getModulesWithLessons } from "../data/course";
+
+interface Props {
+  currentSlug?: string;
+}
+
+const { currentSlug } = Astro.props;
+const modules = getModulesWithLessons();
+---
+
+<nav class="sidebar">
+  <a href="/" class="sidebar-brand">Build with Airtable</a>
+
+  {modules.map((mod) => (
+    <div class="sidebar-module">
+      <h3 class="sidebar-module-title">
+        <span class="sidebar-module-number">{mod.order}.</span>
+        {mod.title}
+      </h3>
+      <ul class="sidebar-lessons">
+        {mod.lessons.map((lesson) => (
+          <li>
+            <a
+              href={`/lessons/${lesson.slug}`}
+              class:list={[
+                "sidebar-lesson-link",
+                { active: lesson.slug === currentSlug },
+                { draft: lesson.status === "draft" },
+              ]}
+            >
+              {lesson.title}
+              {lesson.status === "draft" && <span class="draft-badge">soon</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</nav>
+
+<style>
+  .sidebar {
+    width: var(--sidebar-width);
+    padding: 1.5rem;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
+    height: 100vh;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+
+  .sidebar-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    display: block;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar-brand:hover {
+    text-decoration: none;
+    color: var(--color-accent);
+  }
+
+  .sidebar-module {
+    margin-bottom: 1.25rem;
+  }
+
+  .sidebar-module-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+  }
+
+  .sidebar-module-number {
+    color: var(--color-accent);
+  }
+
+  .sidebar-lessons {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-lesson-link {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    transition: background 0.15s;
+  }
+
+  .sidebar-lesson-link:hover {
+    background: var(--color-code-bg);
+    text-decoration: none;
+  }
+
+  .sidebar-lesson-link.active {
+    background: var(--color-accent);
+    color: white;
+  }
+
+  .sidebar-lesson-link.draft {
+    color: var(--color-muted);
+  }
+
+  .draft-badge {
+    font-size: 0.7rem;
+    background: var(--color-border);
+    color: var(--color-muted);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      position: static;
+      width: 100%;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+</style>

@@ -1,0 +1,241 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCourse, getModulesWithLessons } from "../data/course";
+
+const course = getCourse();
+const modules = getModulesWithLessons();
+const firstLesson = modules[0]?.lessons[0];
+---
+
+<BaseLayout title="Learn to Build Apps with Airtable">
+  <div class="landing">
+    <header class="hero">
+      <div class="hero-inner">
+        <p class="hero-label">Free Course</p>
+        <h1>{course.title}</h1>
+        <p class="hero-description">{course.description}</p>
+        {firstLesson && (
+          <a href={`/lessons/${firstLesson.slug}`} class="cta">
+            Start Learning &rarr;
+          </a>
+        )}
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>What You'll Learn</h2>
+      <div class="learn-grid">
+        <div class="learn-card">
+          <h3>The Pattern</h3>
+          <p>Use Airtable as your admin interface instead of building one from scratch. Know when it works and when it doesn't.</p>
+        </div>
+        <div class="learn-card">
+          <h3>Real App, Start to Finish</h3>
+          <p>Build a conference app with schedule, speakers, and ticketing — all managed through Airtable.</p>
+        </div>
+        <div class="learn-card">
+          <h3>Stripe Integration</h3>
+          <p>Accept payments for tickets with Stripe, using Airtable as your order management system.</p>
+        </div>
+        <div class="learn-card">
+          <h3>Ship It</h3>
+          <p>Deploy on Vercel with automatic rebuilds when your Airtable data changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Course Outline</h2>
+      <div class="modules-list">
+        {modules.map((mod) => (
+          <div class="module-card">
+            <span class="module-number">{mod.order}</span>
+            <div>
+              <h3>{mod.title}</h3>
+              <ul>
+                {mod.lessons.map((lesson) => (
+                  <li>
+                    {lesson.status === "published" ? (
+                      <a href={`/lessons/${lesson.slug}`}>{lesson.title}</a>
+                    ) : (
+                      <span class="coming-soon">{lesson.title}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section who">
+      <h2>Who This Is For</h2>
+      <ul class="who-list">
+        <li>Developers who want to ship faster by skipping the admin panel</li>
+        <li>Freelancers building client projects with tight budgets</li>
+        <li>Indie hackers who want to validate an idea before building custom infrastructure</li>
+        <li>Teams where non-technical members need to manage data</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <p>Built by <a href="https://github.com/jewell-lgtm">Matt Jewell</a> &middot; <a href="https://github.com/jewell-lgtm/build-with-airtable">View Source</a></p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .landing {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .hero {
+    padding: 5rem 0 4rem;
+    text-align: center;
+  }
+
+  .hero-inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .hero-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+    margin: 0 0 1rem;
+    line-height: 1.2;
+  }
+
+  .hero-description {
+    font-size: 1.15rem;
+    color: var(--color-muted);
+    margin-bottom: 2rem;
+  }
+
+  .cta {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    background: var(--color-accent);
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: background 0.15s;
+  }
+
+  .cta:hover {
+    background: var(--color-accent-hover);
+    text-decoration: none;
+  }
+
+  .section {
+    padding: 3rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .section h2 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .learn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .learn-card {
+    padding: 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .learn-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .learn-card p {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .modules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .module-card {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .module-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    min-width: 2rem;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .module-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .module-card ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .module-card li {
+    font-size: 0.9rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .coming-soon {
+    color: var(--color-muted);
+  }
+
+  .who-list {
+    padding-left: 1.25rem;
+  }
+
+  .who-list li {
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .footer {
+    padding: 3rem 0;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 {
+      font-size: 1.75rem;
+    }
+  }
+</style>

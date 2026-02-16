@@ -1,0 +1,121 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import type { LessonWithContext } from "../data/types";
+
+interface Props {
+  lesson: LessonWithContext;
+}
+
+const { lesson } = Astro.props;
+---
+
+<BaseLayout title={lesson.title}>
+  <div class="lesson-layout">
+    <Sidebar currentSlug={lesson.slug} />
+    <main class="lesson-content">
+      <div class="lesson-header">
+        <span class="lesson-module">{lesson.module.title}</span>
+        <h1>{lesson.title}</h1>
+      </div>
+      <article class="lesson-body">
+        <slot />
+      </article>
+      <nav class="lesson-nav">
+        {lesson.prev && (
+          <a href={`/lessons/${lesson.prev.slug}`} class="lesson-nav-link prev">
+            <span class="lesson-nav-label">Previous</span>
+            <span class="lesson-nav-title">{lesson.prev.title}</span>
+          </a>
+        )}
+        {lesson.next && (
+          <a href={`/lessons/${lesson.next.slug}`} class="lesson-nav-link next">
+            <span class="lesson-nav-label">Next</span>
+            <span class="lesson-nav-title">{lesson.next.title}</span>
+          </a>
+        )}
+      </nav>
+    </main>
+  </div>
+</BaseLayout>
+
+<style>
+  .lesson-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .lesson-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    max-width: 720px;
+    padding: 3rem 2rem;
+  }
+
+  .lesson-header {
+    margin-bottom: 2rem;
+  }
+
+  .lesson-module {
+    font-size: 0.85rem;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .lesson-header h1 {
+    margin-top: 0.25rem;
+  }
+
+  .lesson-body {
+    line-height: 1.75;
+  }
+
+  .lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    gap: 1rem;
+  }
+
+  .lesson-nav-link {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    flex: 1;
+    transition: border-color 0.15s;
+  }
+
+  .lesson-nav-link:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .lesson-nav-link.next {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  .lesson-nav-label {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .lesson-nav-title {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 768px) {
+    .lesson-content {
+      margin-left: 0;
+      padding: 2rem 1rem;
+    }
+  }
+</style>
